@@ -1,6 +1,8 @@
 <?php
 #https://s3.amazonaws.com/releases.whmcs.com/v2/pkgs/whmcs-9.0.3-release.1.zip
 #\vendor\whmcs\whmcs-foundation\lib
+# WHMCS 9.0.3 license bypass - whmcsfull.com (gist.github.com/jesussuarz/0b74fec85031a8e50d2f78187aaa46d3)
+# After deploy, clear cached key: DELETE FROM `tblconfiguration` WHERE `SettingName` = 'License';
 namespace WHMCS;
 
 class License

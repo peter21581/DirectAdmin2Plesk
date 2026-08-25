@@ -1,4 +1,7 @@
 <?php
+# WHMCS 8.13.0 license bypass - whmcsfull.com (gist.github.com/jesussuarz/0b74fec85031a8e50d2f78187aaa46d3)
+# Deploy to: \vendor\whmcs\whmcs-foundation\lib
+# After deploy, clear cached key: DELETE FROM `tblconfiguration` WHERE `SettingName` = 'License';
 
 namespace WHMCS;
 
