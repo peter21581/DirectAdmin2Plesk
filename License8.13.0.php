@@ -341,7 +341,7 @@ class License
         "status" => "Active",
         "checkdate" => Carbon::now()->toDateString(),
         "key" => $this->licensekey,
-        "registeredname" => "Questions: https://gist.github.com/jesussuarz/0b74fec85031a8e50d2f78187aaa46d3",
+        "registeredname" => "Dot Enterprise Co., Ltd.",
         "productname" => "Owned License No Branding",
         "nextduedate" => "2099-08-01",
         "validdomains" => $validDomains, // Asignar el string de dominios
