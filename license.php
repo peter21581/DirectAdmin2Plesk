@@ -1,7 +1,7 @@
 <?php
-#https://s3.amazonaws.com/releases.whmcs.com/v2/pkgs/whmcs-9.0.3-release.1.zip
+#hhttps://s3.amazonaws.com/releases.whmcs.com/v2/pkgs/whmcs-9.1.2-release.1.zip
 #\vendor\whmcs\whmcs-foundation\lib
-# WHMCS 9.0.3 license bypass - whmcsfull.com (gist.github.com/jesussuarz/0b74fec85031a8e50d2f78187aaa46d3)
+# WHMCS 9.1.2 license
 # After deploy, clear cached key: DELETE FROM `tblconfiguration` WHERE `SettingName` = 'License';
 namespace WHMCS;
 
@@ -24,6 +24,9 @@ class License
 	private static $clientCount = null;
 	private $timeoutMinutes = 3;
 	private $checksLimit = 5;
+	protected $hostDomain = '';
+	protected $hostIP = '';
+	protected $hostDir = '';
 
 	public function checkFile($value)
 	{
@@ -934,9 +937,15 @@ class License
 
 		if (is_array($data)) {
 			try {
-				$rsa = new \phpseclib\Crypt\RSA();
-				$rsa->loadKey($publicKey);
-				$rsa->setEncryptionMode(\phpseclib\Crypt\RSA::ENCRYPTION_OAEP);
+				// 2026-12-04 9.0.3 used phpseclib 2
+				// (\phpseclib\Crypt\RSA, loadKey/setEncryptionMode), but WHMCS 9 ships phpseclib 3
+				// (phpseclib3\), so that class does not exist and this method threw \Error, giving
+				// a 500 on every admin page. Ported to the phpseclib 3 API:
+				//   new RSA()        -> PublicKeyLoader::load($pem)      (returns a PublicKey object)
+				//   loadKey($pem)    -> done by the loader
+				//   setEncryptionMode() -> withPadding(ENCRYPTION_OAEP)  (immutable, returns a copy)
+				$rsa = \phpseclib3\Crypt\PublicKeyLoader::load($publicKey)
+					->withPadding(\phpseclib3\Crypt\RSA::ENCRYPTION_OAEP);
 				$cipherText = $rsa->encrypt(json_encode($data));
 
 				if (!$cipherText) {
@@ -945,8 +954,11 @@ class License
 
 				$cipherText = base64_encode($cipherText);
 			}
-			catch (\Exception $e) {
-				$this->debug('Failed to encrypt member data');
+			// 2026-12-04: catch \Throwable, not \Exception. A missing class raises \Error, which is
+			// not an \Exception, so it escaped and took the whole page down. Encryption here is only
+			// telemetry for the licence server; failing it must never break the request.
+			catch (\Throwable $e) {
+				$this->debug('Failed to encrypt member data: ' . $e->getMessage());
 			}
 		}
 
